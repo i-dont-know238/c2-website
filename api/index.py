@@ -18,26 +18,32 @@ def connect():
     if not data:
         return {'error': 'Invalid data'}, 400
     name = data.get('name')
-    public_ip = data.get('public_ip')
-    private_ip = data.get('private_ip')
+    ip = data.get('ip')
     battery = data.get('battery')
     os_name = data.get('os')
-    system_version = data.get('system_version')
-    is_root = data.get('is_root')
-    location = data.get('location')
-    if name is None or public_ip is None or os_name is None:
+    if name is None or ip is None or os_name is None:
         return {'error': 'Missing fields'}, 400
+    
+    private_ip = data.get('private_ip')
+    location = data.get('location')
+    root = data.get('root')
+    os_version = data.get('os_version')
+    machine = data.get('machine')
+    processor = data.get('processor')
+    
     # Update or add
     for comp in computers:
         if comp['name'] == name:
             comp.update({
-                'public_ip': public_ip,
+                'ip': ip,
                 'private_ip': private_ip,
+                'location': location,
                 'battery': battery,
                 'os': os_name,
-                'system_version': system_version,
-                'is_root': is_root,
-                'location': location,
+                'root': root,
+                'os_version': os_version,
+                'machine': machine,
+                'processor': processor,
                 'online': True,
                 'last_seen': time.time()
             })
@@ -45,13 +51,15 @@ def connect():
     else:
         computers.append({
             'name': name,
-            'public_ip': public_ip,
+            'ip': ip,
             'private_ip': private_ip,
+            'location': location,
             'battery': battery,
             'os': os_name,
-            'system_version': system_version,
-            'is_root': is_root,
-            'location': location,
+            'root': root,
+            'os_version': os_version,
+            'machine': machine,
+            'processor': processor,
             'online': True,
             'last_seen': time.time()
         })

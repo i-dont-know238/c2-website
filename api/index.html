@@ -5,27 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Computer Overview Panel</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
     <style>
         body {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
         }
-        .container {
-            background: rgba(255, 255, 255, 0.9);
+        .main-container {
+            display: flex;
+            gap: 20px;
+            padding: 30px;
+        }
+        .left-panel {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.95);
             border-radius: 15px;
             padding: 30px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-            margin-top: 50px;
-            margin-bottom: 50px;
+        }
+        .right-panel {
+            width: 400px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
         }
         .card {
             border-radius: 15px;
             border: none;
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-        }
-        .table {
-            border-radius: 10px;
-            overflow: hidden;
         }
         .btn {
             border-radius: 25px;
@@ -34,52 +42,96 @@
             color: #333;
             font-weight: bold;
         }
+        .computer-row {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .computer-row:hover {
+            background-color: rgba(102, 126, 234, 0.1) !important;
+        }
+        .details-row {
+            background-color: #f8f9fa;
+        }
+        .terminal-output {
+            background: #1e1e1e;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            padding: 15px;
+            border-radius: 10px;
+            height: 500px;
+            overflow-y: auto;
+            font-size: 14px;
+        }
+        .terminal-header {
+            background: #333;
+            color: white;
+            padding: 10px;
+            border-radius: 10px 10px 0 0;
+            font-weight: bold;
+        }
+        .detail-label {
+            font-weight: bold;
+            color: #667eea;
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1 class="text-center mb-5">Computer Overview Panel</h1>
-        <div class="row mb-4 justify-content-center">
-            <div class="col-md-3 mb-3">
-                <div class="card text-white bg-success rounded">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Computers Online</h5>
-                        <p class="card-text fs-3" id="online-count">0</p>
+    <div class="main-container">
+        <div class="left-panel">
+            <h1 class="text-center mb-4">Computer Overview Panel</h1>
+            <div class="row mb-4 justify-content-center">
+                <div class="col-md-4 mb-3">
+                    <div class="card text-white bg-success">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">Computers Online</h5>
+                            <p class="card-text fs-3" id="online-count">0</p>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="card text-white bg-warning rounded">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Total Computers</h5>
-                        <p class="card-text fs-3">0</p>
+                <div class="col-md-4 mb-3">
+                    <div class="card text-white bg-warning">
+                        <div class="card-body text-center">
+                            <h5 class="card-title">Total Computers</h5>
+                            <p class="card-text fs-3" id="total-count">0</p>
+                        </div>
                     </div>
                 </div>
+                <div class="col-md-4 mb-3 d-flex align-items-center justify-content-center">
+                    <button id="refresh-btn" class="btn btn-primary btn-lg"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+                </div>
             </div>
-            <div class="col-md-3 mb-3 d-flex align-items-center justify-content-center">
-                <button id="refresh-btn" class="btn btn-primary btn-lg">Refresh</button>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width: 30px;"></th>
+                            <th>Name</th>
+                            <th>Public IP</th>
+                            <th>Status</th>
+                            <th>Battery</th>
+                            <th>OS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="computers-table">
+                        <!-- Data will be loaded here -->
+                    </tbody>
+                </table>
             </div>
         </div>
-        <div class="table-responsive">
-            <table class="table table-striped table-hover rounded">
-                <thead class="table-dark">
-                    <tr>
-                        <th class="text-center">Name</th>
-                        <th class="text-center">Public IP</th>
-                        <th class="text-center">Status</th>
-                        <th class="text-center">Battery (%)</th>
-                        <th class="text-center">OS</th>
-                        <th class="text-center">Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="computers-table" class="text-center">
-                    <!-- Data will be loaded here -->
-                </tbody>
-            </table>
+        <div class="right-panel">
+            <div class="terminal-header">
+                <i class="bi bi-terminal"></i> Live Terminal
+            </div>
+            <div class="terminal-output" id="terminal">
+                <div>> System ready...</div>
+                <div>> Waiting for computer selection...</div>
+            </div>
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        let expandedRow = null;
+        
         async function loadComputers() {
             try {
                 const response = await fetch('/api/computers');
@@ -87,43 +139,109 @@
                 const tbody = document.getElementById('computers-table');
                 tbody.innerHTML = '';
                 let online = 0;
-                data.computers.forEach(comp => {
-                    const statusBadge = comp.online ? '<span class="badge bg-success rounded-pill">Online</span>' : '<span class="badge bg-danger rounded-pill">Offline</span>';
-                    const dropdownMenu = `
-                        <li><strong>Private IP:</strong> ${comp.private_ip || 'N/A'}</li>
-                        <li><strong>Location:</strong> ${comp.location || 'Unknown'}</li>
-                        <li><strong>System Version:</strong> ${comp.system_version || 'Unknown'}</li>
-                        <li><strong>Root/Admin:</strong> ${comp.is_root ? 'Yes' : 'No'}</li>
-                    `;
-                    const row = `<tr>
-                        <td>
-                            <div class="dropdown">
-                                <button class="btn btn-link dropdown-toggle text-decoration-none" type="button" data-bs-toggle="dropdown">
-                                    ${comp.name}
-                                </button>
-                                <ul class="dropdown-menu">
-                                    ${dropdownMenu}
-                                </ul>
+                
+                data.computers.forEach((comp, index) => {
+                    const statusBadge = comp.online 
+                        ? '<span class="badge bg-success rounded-pill">Online</span>' 
+                        : '<span class="badge bg-danger rounded-pill">Offline</span>';
+                    const rootBadge = comp.root 
+                        ? '<span class="badge bg-danger">ROOT</span>' 
+                        : '<span class="badge bg-secondary">USER</span>';
+                    
+                    const mainRow = `<tr class="computer-row" data-index="${index}">
+                        <td><i class="bi bi-chevron-right" id="icon-${index}"></i></td>
+                        <td><strong>${comp.name}</strong></td>
+                        <td>${comp.ip || 'N/A'}</td>
+                        <td>${statusBadge}</td>
+                        <td>${comp.battery !== null ? comp.battery + '%' : 'N/A'}</td>
+                        <td>${comp.os || 'Unknown'}</td>
+                    </tr>`;
+                    
+                    const detailsRow = `<tr id="details-${index}" class="details-row" style="display: none;">
+                        <td colspan="6">
+                            <div class="p-3">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><span class="detail-label">Private IP:</span> ${comp.private_ip || 'N/A'}</p>
+                                        <p><span class="detail-label">Location:</span> ${comp.location || 'Unknown'}</p>
+                                        <p><span class="detail-label">OS Version:</span> ${comp.os_version || 'N/A'}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><span class="detail-label">Machine:</span> ${comp.machine || 'N/A'}</p>
+                                        <p><span class="detail-label">Processor:</span> ${comp.processor || 'N/A'}</p>
+                                        <p><span class="detail-label">Privileges:</span> ${rootBadge}</p>
+                                    </div>
+                                </div>
                             </div>
                         </td>
-                        <td>${comp.public_ip}</td>
-                        <td>${statusBadge}</td>
-                        <td>${comp.battery !== null ? comp.battery : 'N/A'}</td>
-                        <td>${comp.os || 'Unknown'}</td>
-                        <td><button class="btn btn-sm btn-outline-primary">Terminal</button></td>
                     </tr>`;
-                    tbody.innerHTML += row;
+                    
+                    tbody.innerHTML += mainRow + detailsRow;
                     if (comp.online) online++;
                 });
+                
                 document.getElementById('online-count').textContent = online;
-                document.querySelector('.bg-warning .card-text').textContent = data.computers.length;
+                document.getElementById('total-count').textContent = data.computers.length;
+                
+                // Add click handlers for expandable rows
+                document.querySelectorAll('.computer-row').forEach(row => {
+                    row.addEventListener('click', function() {
+                        const index = this.dataset.index;
+                        const detailsRow = document.getElementById(`details-${index}`);
+                        const icon = document.getElementById(`icon-${index}`);
+                        const comp = data.computers[index];
+                        
+                        if (expandedRow && expandedRow !== detailsRow) {
+                            expandedRow.style.display = 'none';
+                            const prevIcon = expandedRow.previousElementSibling.querySelector('i');
+                            prevIcon.className = 'bi bi-chevron-right';
+                        }
+                        
+                        if (detailsRow.style.display === 'none') {
+                            detailsRow.style.display = 'table-row';
+                            icon.className = 'bi bi-chevron-down';
+                            expandedRow = detailsRow;
+                            updateTerminal(comp);
+                        } else {
+                            detailsRow.style.display = 'none';
+                            icon.className = 'bi bi-chevron-right';
+                            expandedRow = null;
+                        }
+                    });
+                });
             } catch (error) {
                 console.error('Error loading computers:', error);
             }
         }
+        
+        function updateTerminal(comp) {
+            const terminal = document.getElementById('terminal');
+            const timestamp = new Date().toLocaleTimeString();
+            terminal.innerHTML = `
+                <div>> Connected to: ${comp.name}</div>
+                <div>> Time: ${timestamp}</div>
+                <div>> ─────────────────────────────────</div>
+                <div>> Public IP: ${comp.ip || 'N/A'}</div>
+                <div>> Private IP: ${comp.private_ip || 'N/A'}</div>
+                <div>> Location: ${comp.location || 'Unknown'}</div>
+                <div>> ─────────────────────────────────</div>
+                <div>> OS: ${comp.os || 'Unknown'}</div>
+                <div>> OS Version: ${comp.os_version || 'N/A'}</div>
+                <div>> Machine: ${comp.machine || 'N/A'}</div>
+                <div>> Processor: ${comp.processor || 'N/A'}</div>
+                <div>> ─────────────────────────────────</div>
+                <div>> Battery: ${comp.battery !== null ? comp.battery + '%' : 'N/A'}</div>
+                <div>> Privileges: ${comp.root ? 'ROOT/ADMIN' : 'USER'}</div>
+                <div>> Status: ${comp.online ? 'ONLINE' : 'OFFLINE'}</div>
+                <div>> ─────────────────────────────────</div>
+                <div>> System monitoring active...</div>
+            `;
+        }
+        
         // Load on page load and refresh every 30 seconds
         loadComputers();
         setInterval(loadComputers, 30000);
+        
         // Refresh button
         document.getElementById('refresh-btn').addEventListener('click', loadComputers);
     </script>
