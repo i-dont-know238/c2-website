@@ -32,7 +32,6 @@ def connect():
     processor = data.get('processor')
     
     for comp in computers:
-    for comp in computers:
         if comp['name'] == name:
             comp.update({
                 'ip': ip,
