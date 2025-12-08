@@ -348,15 +348,16 @@
                                         </div>
                                     </div>
                                     <div class="col-md-6">
-                                        <div class="screen-box" onclick="toggleFullscreen(${index})">
+                                        <div class="screen-box" onclick="toggleFullscreen(${index}, '${comp.name}')">
                                             <div class="screen-header">
                                                 <i class="bi bi-display"></i> Live Screen Share
                                                 <span class="badge bg-success ms-2">LIVE</span>
                                             </div>
                                             <div class="screen-content" id="screen-${index}">
-                                                <div class="screen-placeholder">
+                                                <img id="screen-img-${index}" style="max-width: 100%; max-height: 100%; display: none;">
+                                                <div class="screen-placeholder" id="screen-placeholder-${index}">
                                                     <i class="bi bi-laptop" style="font-size: 48px; opacity: 0.3;"></i>
-                                                    <p class="mt-2">Screen sharing coming soon</p>
+                                                    <p class="mt-2">Waiting for screen share...</p>
                                                     <small>Click to expand</small>
                                                 </div>
                                             </div>
@@ -410,10 +411,12 @@
                             detailsRow.style.display = 'table-row';
                             icon.className = 'bi bi-chevron-down';
                             expandedRow = detailsRow;
+                            startScreenshotUpdates();
                         } else {
                             detailsRow.style.display = 'none';
                             icon.className = 'bi bi-chevron-right';
                             expandedRow = null;
+                            startScreenshotUpdates();
                         }
                     });
                 });
@@ -424,8 +427,7 @@
         
         function executeCommand(index, computerName) {
             const cmdInput = document.getElementById(`cmd-${index}`);
-            const outputDiv = document.getElementById(`cmd-output-${index}`);
-            const outputText = document.getElementById(`output-text-${index}`);
+            const terminal = document.getElementById(`terminal-${index}`);
             const command = cmdInput.value.trim();
             
             if (!command) {
@@ -433,8 +435,81 @@
                 return;
             }
             
-            outputDiv.style.display = 'block';
-            outputText.textContent = `Executing command on ${computerName}...\nCommand: ${command}\n\nNote: Command execution feature coming soon!`;
+            terminal.innerHTML += `\n<div>> ${command}</div>`;
+            terminal.innerHTML += `<div style="color: #ff6b6b;">Executing on ${computerName}...</div>`;
+            terminal.innerHTML += `<div style="color: #999;">Command execution coming soon!</div>`;
+            terminal.scrollTop = terminal.scrollHeight;
+            cmdInput.value = '';
+        }
+        
+        async function updateScreenshot(index, computerName) {
+            try {
+                const response = await fetch(`/api/screenshot/${computerName}`);
+                const data = await response.json();
+                if (data.screenshot) {
+                    const img = document.getElementById(`screen-img-${index}`);
+                    const placeholder = document.getElementById(`screen-placeholder-${index}`);
+                    if (img && placeholder) {
+                        img.src = `data:image/jpeg;base64,${data.screenshot}`;
+                        img.style.display = 'block';
+                        placeholder.style.display = 'none';
+                    }
+                    const fullscreenImg = document.getElementById(`fullscreen-img-${index}`);
+                    if (fullscreenImg) {
+                        fullscreenImg.src = `data:image/jpeg;base64,${data.screenshot}`;
+                    }
+                }
+            } catch (error) {
+                console.error('Screenshot error:', error);
+            }
+        }
+        
+        function toggleFullscreen(index, computerName) {
+            const overlay = document.getElementById(`fullscreen-${index}`);
+            if (!overlay) {
+                const newOverlay = document.createElement('div');
+                newOverlay.id = `fullscreen-${index}`;
+                newOverlay.className = 'fullscreen-overlay';
+                newOverlay.innerHTML = `
+                    <div class="fullscreen-content">
+                        <button class="close-fullscreen" onclick="closeFullscreen(${index})">
+                            <i class="bi bi-x-lg"></i> Close
+                        </button>
+                        <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                            <img id="fullscreen-img-${index}" style="max-width: 100%; max-height: 100%;">
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(newOverlay);
+            }
+            document.getElementById(`fullscreen-${index}`).style.display = 'flex';
+        }
+        
+        function closeFullscreen(index) {
+            document.getElementById(`fullscreen-${index}`).style.display = 'none';
+        }
+        
+        let screenshotIntervals = {};
+        
+        function startScreenshotUpdates() {
+            document.querySelectorAll('.computer-row').forEach((row, idx) => {
+                const index = row.dataset.index;
+                const detailsRow = document.getElementById(`details-${index}`);
+                if (detailsRow && detailsRow.style.display !== 'none') {
+                    const computerName = row.children[1].textContent;
+                    if (!screenshotIntervals[index]) {
+                        screenshotIntervals[index] = setInterval(() => {
+                            updateScreenshot(index, computerName);
+                        }, 2000);
+                        updateScreenshot(index, computerName);
+                    }
+                } else {
+                    if (screenshotIntervals[index]) {
+                        clearInterval(screenshotIntervals[index]);
+                        delete screenshotIntervals[index];
+                    }
+                }
+            });
         }
         
         loadComputers();

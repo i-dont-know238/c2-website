@@ -7,6 +7,7 @@ app = Flask(__name__)
 CORS(app)
 
 computers = []
+screenshots = {}
 
 @app.route('/')
 def home():
@@ -64,6 +65,18 @@ def connect():
         })
     return {'status': 'connected'}
 
+@app.route('/screenshot', methods=['POST'])
+def receive_screenshot():
+    data = request.get_json()
+    if not data:
+        return {'error': 'Invalid data'}, 400
+    name = data.get('name')
+    screenshot = data.get('screenshot')
+    if name and screenshot:
+        screenshots[name] = screenshot
+        return {'status': 'received'}
+    return {'error': 'Missing data'}, 400
+
 @app.route('/api/computers')
 def get_computers():
     current_time = time.time()
@@ -71,6 +84,12 @@ def get_computers():
         if current_time - comp['last_seen'] > 60:
             comp['online'] = False
     return {'computers': computers}
+
+@app.route('/api/screenshot/<name>')
+def get_screenshot(name):
+    if name in screenshots:
+        return {'screenshot': screenshots[name]}
+    return {'error': 'No screenshot'}, 404
 
 if __name__ == '__main__':
     app.run(debug=True)
