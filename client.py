@@ -60,11 +60,11 @@ def get_system_info():
 def capture_screen():
     try:
         screenshot = ImageGrab.grab()
-        screenshot = screenshot.resize((1280, 720))  # 720p for quality
+        screenshot = screenshot.resize((1920, 1080))  # 1080p for highest quality
         if screenshot.mode == 'RGBA':
             screenshot = screenshot.convert('RGB')
         buffer = io.BytesIO()
-        screenshot.save(buffer, format='JPEG', quality=70, optimize=True)
+        screenshot.save(buffer, format='JPEG', quality=95, optimize=True)
         img_str = base64.b64encode(buffer.getvalue()).decode()
         return img_str
     except Exception as e:
