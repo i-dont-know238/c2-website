@@ -33,7 +33,7 @@ def connect():
 
 if __name__ == '__main__':
     connect()
-    # Keep sending updates every 30 seconds
+    # Keep sending updates every 10 seconds
     while True:
-        time.sleep(30)
+        time.sleep(10)
         connect()

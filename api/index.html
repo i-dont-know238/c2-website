@@ -14,7 +14,7 @@
                 <div class="card text-white bg-success">
                     <div class="card-body">
                         <h5 class="card-title">Computers Online</h5>
-                        <p class="card-text" id="online-count">3</p>
+                        <p class="card-text" id="online-count">0</p>
                     </div>
                 </div>
             </div>
@@ -22,9 +22,12 @@
                 <div class="card text-white bg-warning">
                     <div class="card-body">
                         <h5 class="card-title">Total Computers</h5>
-                        <p class="card-text">5</p>
+                        <p class="card-text">0</p>
                     </div>
                 </div>
+            </div>
+            <div class="col-md-4 d-flex align-items-center">
+                <button id="refresh-btn" class="btn btn-primary">Refresh</button>
             </div>
         </div>
         <table class="table table-striped">
@@ -72,6 +75,8 @@
         // Load on page load and refresh every 30 seconds
         loadComputers();
         setInterval(loadComputers, 30000);
+        // Refresh button
+        document.getElementById('refresh-btn').addEventListener('click', loadComputers);
     </script>
 </body>
 </html>
