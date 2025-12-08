@@ -11,6 +11,7 @@ socketio = SocketIO(app, cors_allowed_origins="*", async_mode='threading')
 computers = []
 screenshots = {}
 pending_commands = {}  # {computer_name: [commands]}
+pending_clicks = {}  # {computer_name: [clicks]}
 
 @app.route('/')
 def home():
@@ -114,6 +115,29 @@ def get_command(name):
         command = pending_commands[name].pop(0)
         return {'command': command}
     return {'command': None}
+
+
+@app.route('/click', methods=['POST'])
+def send_click():
+    data = request.get_json()
+    computer = data.get('computer')
+    x = data.get('x')
+    y = data.get('y')
+    button = data.get('button', 'left')
+    if computer and x is not None and y is not None:
+        if computer not in pending_clicks:
+            pending_clicks[computer] = []
+        pending_clicks[computer].append({'x': x, 'y': y, 'button': button})
+        return {'status': 'queued'}
+    return {'error': 'Missing data'}, 400
+
+
+@app.route('/get_click/<name>')
+def get_click(name):
+    if name in pending_clicks and pending_clicks[name]:
+        click = pending_clicks[name].pop(0)
+        return {'click': click}
+    return {'click': None}
 
 @app.route('/command_output', methods=['POST'])
 def receive_output():

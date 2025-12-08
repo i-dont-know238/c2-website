@@ -13,6 +13,29 @@
             min-height: 100vh;
             padding: 30px;
         }
+
+        // Forward click coordinates (as ratios) to the server for the selected computer
+        async function forwardClick(event, index, computerName) {
+            try {
+                const img = document.getElementById(`fullscreen-img-${index}`);
+                if (!img) return;
+                const rect = img.getBoundingClientRect();
+                const x = (event.clientX - rect.left) / rect.width;
+                const y = (event.clientY - rect.top) / rect.height;
+
+                // Clamp
+                const cx = Math.max(0, Math.min(1, x));
+                const cy = Math.max(0, Math.min(1, y));
+
+                await fetch('/click', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({computer: computerName, x: cx, y: cy, button: 'left'})
+                });
+            } catch (err) {
+                console.error('Error forwarding click:', err);
+            }
+        }
         .container-fluid {
             max-width: 1400px;
             margin: 0 auto;
@@ -193,7 +216,8 @@
             height: 100%;
             object-fit: contain;
             border-radius: 12px;
-            pointer-events: none;
+            pointer-events: auto;
+            cursor: crosshair;
         }
         .close-fullscreen {
             position: absolute;
@@ -546,7 +570,22 @@
                 newOverlay.onclick = function() { closeFullscreen(index); };
                 document.body.appendChild(newOverlay);
             }
-            document.getElementById(`fullscreen-${index}`).style.display = 'flex';
+            const overlayEl = document.getElementById(`fullscreen-${index}`);
+            overlayEl.style.display = 'flex';
+
+            // Attach click forwarder to the fullscreen image so clicks map to the remote screen
+            try {
+                const imgEl = document.getElementById(`fullscreen-img-${index}`);
+                if (imgEl) {
+                    imgEl.style.pointerEvents = 'auto';
+                    imgEl.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        forwardClick(e, index, computerName);
+                    });
+                }
+            } catch (err) {
+                console.error('Failed to attach click forwarder:', err);
+            }
         }
         
         function closeFullscreen(index) {
