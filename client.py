@@ -1,0 +1,39 @@
+import requests
+import socket
+import psutil
+import time
+
+def get_ip():
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+        s.close()
+        return ip
+    except:
+        return 'unknown'
+
+def get_battery():
+    battery = psutil.sensors_battery()
+    if battery:
+        return int(battery.percent)
+    return None
+
+def connect():
+    name = socket.gethostname()
+    ip = get_ip()
+    battery = get_battery()
+    data = {'name': name, 'ip': ip, 'battery': battery}
+    url = 'https://c2-website.vercel.app/connect'
+    try:
+        response = requests.post(url, json=data, timeout=10)
+        print(f"Connected: {response.json()}")
+    except requests.exceptions.RequestException as e:
+        print(f'Failed to connect: {e}')
+
+if __name__ == '__main__':
+    connect()
+    # Keep sending updates every 30 seconds
+    while True:
+        time.sleep(30)
+        connect()
