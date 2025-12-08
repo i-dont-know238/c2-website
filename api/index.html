@@ -490,6 +490,8 @@
             }
         }
         
+        let fullscreenIntervals = {};
+        
         function toggleFullscreen(index, computerName) {
             const overlay = document.getElementById(`fullscreen-${index}`);
             if (!overlay) {
@@ -507,10 +509,35 @@
                 document.body.appendChild(newOverlay);
             }
             document.getElementById(`fullscreen-${index}`).style.display = 'flex';
+            
+            // Start live updates for fullscreen
+            if (!fullscreenIntervals[index]) {
+                async function updateFullscreen() {
+                    try {
+                        const response = await fetch(`/api/screenshot/${computerName}`);
+                        const data = await response.json();
+                        if (data.screenshot) {
+                            const fullscreenImg = document.getElementById(`fullscreen-img-${index}`);
+                            if (fullscreenImg) {
+                                fullscreenImg.src = `data:image/jpeg;base64,${data.screenshot}`;
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Fullscreen screenshot error:', error);
+                    }
+                }
+                updateFullscreen(); // Load immediately
+                fullscreenIntervals[index] = setInterval(updateFullscreen, 1000);
+            }
         }
         
         function closeFullscreen(index) {
             document.getElementById(`fullscreen-${index}`).style.display = 'none';
+            // Stop live updates
+            if (fullscreenIntervals[index]) {
+                clearInterval(fullscreenIntervals[index]);
+                delete fullscreenIntervals[index];
+            }
         }
         
         let screenshotIntervals = {};
