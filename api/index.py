@@ -18,18 +18,43 @@ def connect():
     if not data:
         return {'error': 'Invalid data'}, 400
     name = data.get('name')
-    ip = data.get('ip')
+    public_ip = data.get('public_ip')
+    private_ip = data.get('private_ip')
     battery = data.get('battery')
     os_name = data.get('os')
-    if name is None or ip is None or os_name is None:
+    system_version = data.get('system_version')
+    is_root = data.get('is_root')
+    location = data.get('location')
+    if name is None or public_ip is None or os_name is None:
         return {'error': 'Missing fields'}, 400
     # Update or add
     for comp in computers:
         if comp['name'] == name:
-            comp.update({'ip': ip, 'battery': battery, 'os': os_name, 'online': True, 'last_seen': time.time()})
+            comp.update({
+                'public_ip': public_ip,
+                'private_ip': private_ip,
+                'battery': battery,
+                'os': os_name,
+                'system_version': system_version,
+                'is_root': is_root,
+                'location': location,
+                'online': True,
+                'last_seen': time.time()
+            })
             break
     else:
-        computers.append({'name': name, 'ip': ip, 'battery': battery, 'os': os_name, 'online': True, 'last_seen': time.time()})
+        computers.append({
+            'name': name,
+            'public_ip': public_ip,
+            'private_ip': private_ip,
+            'battery': battery,
+            'os': os_name,
+            'system_version': system_version,
+            'is_root': is_root,
+            'location': location,
+            'online': True,
+            'last_seen': time.time()
+        })
     return {'status': 'connected'}
 
 @app.route('/api/computers')

@@ -65,10 +65,11 @@
                 <thead class="table-dark">
                     <tr>
                         <th class="text-center">Name</th>
-                        <th class="text-center">IP Address</th>
+                        <th class="text-center">Public IP</th>
                         <th class="text-center">Status</th>
                         <th class="text-center">Battery (%)</th>
                         <th class="text-center">OS</th>
+                        <th class="text-center">Actions</th>
                     </tr>
                 </thead>
                 <tbody id="computers-table" class="text-center">
@@ -88,12 +89,28 @@
                 let online = 0;
                 data.computers.forEach(comp => {
                     const statusBadge = comp.online ? '<span class="badge bg-success rounded-pill">Online</span>' : '<span class="badge bg-danger rounded-pill">Offline</span>';
+                    const dropdownMenu = `
+                        <li><strong>Private IP:</strong> ${comp.private_ip || 'N/A'}</li>
+                        <li><strong>Location:</strong> ${comp.location || 'Unknown'}</li>
+                        <li><strong>System Version:</strong> ${comp.system_version || 'Unknown'}</li>
+                        <li><strong>Root/Admin:</strong> ${comp.is_root ? 'Yes' : 'No'}</li>
+                    `;
                     const row = `<tr>
-                        <td>${comp.name}</td>
-                        <td>${comp.ip}</td>
+                        <td>
+                            <div class="dropdown">
+                                <button class="btn btn-link dropdown-toggle text-decoration-none" type="button" data-bs-toggle="dropdown">
+                                    ${comp.name}
+                                </button>
+                                <ul class="dropdown-menu">
+                                    ${dropdownMenu}
+                                </ul>
+                            </div>
+                        </td>
+                        <td>${comp.public_ip}</td>
                         <td>${statusBadge}</td>
                         <td>${comp.battery !== null ? comp.battery : 'N/A'}</td>
                         <td>${comp.os || 'Unknown'}</td>
+                        <td><button class="btn btn-sm btn-outline-primary">Terminal</button></td>
                     </tr>`;
                     tbody.innerHTML += row;
                     if (comp.online) online++;
