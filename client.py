@@ -12,8 +12,8 @@ import threading
 from cryptography.fernet import Fernet
 import json
 
-# Encryption key - KEEP THIS SECRET
-ENCRYPTION_KEY = b'8xK9mP2nQ5vR7wY1zB4cD6eF8gH0jL3mN5pR7sT9uV2x'
+# Encryption key - KEEP THIS SECRET (32 url-safe base64-encoded bytes)
+ENCRYPTION_KEY = b'vQdJp8K9mN2qR5sT7vY0zB4cD6fG8hJ1lM3nP5rU9wX='
 cipher = Fernet(ENCRYPTION_KEY)
 
 def encrypt_data(data):

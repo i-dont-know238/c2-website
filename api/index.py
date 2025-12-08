@@ -11,8 +11,8 @@ app = Flask(__name__)
 CORS(app)
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode='threading')
 
-# Encryption key - MUST MATCH CLIENT KEY
-ENCRYPTION_KEY = b'8xK9mP2nQ5vR7wY1zB4cD6eF8gH0jL3mN5pR7sT9uV2x'
+# Encryption key - MUST MATCH CLIENT KEY (32 url-safe base64-encoded bytes)
+ENCRYPTION_KEY = b'vQdJp8K9mN2qR5sT7vY0zB4cD6fG8hJ1lM3nP5rU9wX='
 cipher = Fernet(ENCRYPTION_KEY)
 
 computers = []
