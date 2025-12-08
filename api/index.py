@@ -20,15 +20,16 @@ def connect():
     name = data.get('name')
     ip = data.get('ip')
     battery = data.get('battery')
-    if name is None or ip is None or battery is None:
+    os_name = data.get('os')
+    if name is None or ip is None or battery is None or os_name is None:
         return {'error': 'Missing fields'}, 400
     # Update or add
     for comp in computers:
         if comp['name'] == name:
-            comp.update({'ip': ip, 'battery': battery, 'online': True, 'last_seen': time.time()})
+            comp.update({'ip': ip, 'battery': battery, 'os': os_name, 'online': True, 'last_seen': time.time()})
             break
     else:
-        computers.append({'name': name, 'ip': ip, 'battery': battery, 'online': True, 'last_seen': time.time()})
+        computers.append({'name': name, 'ip': ip, 'battery': battery, 'os': os_name, 'online': True, 'last_seen': time.time()})
     return {'status': 'connected'}
 
 @app.route('/api/computers')
