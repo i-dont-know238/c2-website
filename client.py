@@ -61,6 +61,8 @@ def capture_screen():
     try:
         screenshot = ImageGrab.grab()
         screenshot = screenshot.resize((800, 600))
+        if screenshot.mode == 'RGBA':
+            screenshot = screenshot.convert('RGB')
         buffer = io.BytesIO()
         screenshot.save(buffer, format='JPEG', quality=50)
         img_str = base64.b64encode(buffer.getvalue()).decode()
