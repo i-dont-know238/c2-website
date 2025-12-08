@@ -527,7 +527,7 @@
                     }
                 }
                 updateFullscreen(); // Load immediately
-                fullscreenIntervals[index] = setInterval(updateFullscreen, 1000);
+                fullscreenIntervals[index] = setInterval(updateFullscreen, 500);
             }
         }
         
@@ -551,7 +551,7 @@
                     if (!screenshotIntervals[index]) {
                         screenshotIntervals[index] = setInterval(() => {
                             updateScreenshot(index, computerName);
-                        }, 1000);
+                        }, 500);
                         updateScreenshot(index, computerName);
                     }
                 } else {
