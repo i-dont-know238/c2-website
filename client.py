@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 import requests
 import socket
 import psutil
@@ -5,11 +6,17 @@ import time
 
 def get_ip():
     try:
+        # Try connecting to external server to get local IP
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         s.connect(("8.8.8.8", 80))
         ip = s.getsockname()[0]
         s.close()
         return ip
+    except:
+        pass
+    try:
+        # Fallback to hostname resolution
+        return socket.gethostbyname(socket.gethostname())
     except:
         return 'unknown'
 
