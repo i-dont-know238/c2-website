@@ -10,120 +10,142 @@
         body {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
-        }
-        .main-container {
-            display: flex;
-            gap: 20px;
             padding: 30px;
         }
-        .left-panel {
-            flex: 1;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 15px;
-            padding: 30px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        .container-fluid {
+            max-width: 1400px;
+            margin: 0 auto;
         }
-        .right-panel {
-            width: 400px;
+        .panel {
             background: rgba(255, 255, 255, 0.95);
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
         }
         .card {
             border-radius: 15px;
             border: none;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
         }
         .btn {
             border-radius: 25px;
+            padding: 10px 30px;
+            font-weight: 600;
         }
         h1 {
             color: #333;
             font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
         }
         .computer-row {
             cursor: pointer;
             transition: all 0.3s;
         }
         .computer-row:hover {
-            background-color: rgba(102, 126, 234, 0.1) !important;
+            background-color: rgba(102, 126, 234, 0.15) !important;
+            transform: scale(1.01);
         }
         .details-row {
-            background-color: #f8f9fa;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
         }
-        .terminal-output {
-            background: #1e1e1e;
-            color: #00ff00;
-            font-family: 'Courier New', monospace;
-            padding: 15px;
+        .detail-card {
+            background: white;
             border-radius: 10px;
-            height: 500px;
-            overflow-y: auto;
-            font-size: 14px;
-        }
-        .terminal-header {
-            background: #333;
-            color: white;
-            padding: 10px;
-            border-radius: 10px 10px 0 0;
-            font-weight: bold;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         }
         .detail-label {
-            font-weight: bold;
+            font-weight: 600;
             color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .detail-value {
+            color: #333;
+            font-size: 14px;
+        }
+        .cmd-section {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        .cmd-input {
+            border-radius: 20px;
+            border: 2px solid #667eea;
+        }
+        .cmd-input:focus {
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            border-color: #764ba2;
+        }
+        .execute-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .badge-custom {
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
         }
     </style>
 </head>
 <body>
-    <div class="main-container">
-        <div class="left-panel">
-            <h1 class="text-center mb-4">Computer Overview Panel</h1>
-            <div class="row mb-4 justify-content-center">
-                <div class="col-md-4 mb-3">
+    <div class="container-fluid">
+        <div class="panel">
+            <h1 class="text-center mb-5"><i class="bi bi-pc-display"></i> Computer Control Panel</h1>
+            <div class="row mb-5 g-4">
+                <div class="col-md-4">
                     <div class="card text-white bg-success">
                         <div class="card-body text-center">
+                            <i class="bi bi-check-circle fs-1 mb-2"></i>
                             <h5 class="card-title">Computers Online</h5>
-                            <p class="card-text fs-3" id="online-count">0</p>
+                            <p class="card-text fs-2 fw-bold" id="online-count">0</p>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4 mb-3">
-                    <div class="card text-white bg-warning">
+                <div class="col-md-4">
+                    <div class="card text-white bg-info">
                         <div class="card-body text-center">
+                            <i class="bi bi-hdd-network fs-1 mb-2"></i>
                             <h5 class="card-title">Total Computers</h5>
-                            <p class="card-text fs-3" id="total-count">0</p>
+                            <p class="card-text fs-2 fw-bold" id="total-count">0</p>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4 mb-3 d-flex align-items-center justify-content-center">
-                    <button id="refresh-btn" class="btn btn-primary btn-lg"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+                <div class="col-md-4">
+                    <div class="card text-white bg-dark">
+                        <div class="card-body text-center">
+                            <i class="bi bi-activity fs-1 mb-2"></i>
+                            <h5 class="card-title">System Status</h5>
+                            <button id="refresh-btn" class="btn btn-light mt-2"><i class="bi bi-arrow-clockwise"></i> Refresh Now</button>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="table-responsive">
-                <table class="table table-hover">
+                <table class="table table-hover align-middle">
                     <thead class="table-dark">
                         <tr>
-                            <th style="width: 30px;"></th>
-                            <th>Name</th>
-                            <th>Public IP</th>
-                            <th>Status</th>
-                            <th>Battery</th>
-                            <th>OS</th>
+                            <th style="width: 40px;"></th>
+                            <th><i class="bi bi-laptop"></i> Computer Name</th>
+                            <th><i class="bi bi-globe"></i> Public IP</th>
+                            <th><i class="bi bi-wifi"></i> Status</th>
+                            <th><i class="bi bi-battery-charging"></i> Battery</th>
+                            <th><i class="bi bi-windows"></i> OS</th>
                         </tr>
                     </thead>
                     <tbody id="computers-table">
                     </tbody>
                 </table>
-            </div>
-        </div>
-        <div class="right-panel">
-            <div class="terminal-header">
-                <i class="bi bi-terminal"></i> Live Terminal
-            </div>
-            <div class="terminal-output" id="terminal">
-                <div>> System ready...</div>
-                <div>> Waiting for computer selection...</div>
             </div>
         </div>
     </div>
@@ -158,17 +180,59 @@
                     
                     const detailsRow = `<tr id="details-${index}" class="details-row" style="display: none;">
                         <td colspan="6">
-                            <div class="p-3">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <p><span class="detail-label">Private IP:</span> ${comp.private_ip || 'N/A'}</p>
-                                        <p><span class="detail-label">Location:</span> ${comp.location || 'Unknown'}</p>
-                                        <p><span class="detail-label">OS Version:</span> ${comp.os_version || 'N/A'}</p>
+                            <div class="p-4">
+                                <h5 class="mb-3"><i class="bi bi-info-circle"></i> System Information</h5>
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <div class="detail-card">
+                                            <span class="detail-label"><i class="bi bi-hdd-network-fill"></i> Private IP</span>
+                                            <span class="detail-value">${comp.private_ip || 'N/A'}</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="detail-card">
+                                            <span class="detail-label"><i class="bi bi-geo-alt-fill"></i> Location</span>
+                                            <span class="detail-value">${comp.location || 'Unknown'}</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="detail-card">
+                                            <span class="detail-label"><i class="bi bi-shield-check"></i> Privileges</span>
+                                            <span class="detail-value">${rootBadge}</span>
+                                        </div>
                                     </div>
                                     <div class="col-md-6">
-                                        <p><span class="detail-label">Machine:</span> ${comp.machine || 'N/A'}</p>
-                                        <p><span class="detail-label">Processor:</span> ${comp.processor || 'N/A'}</p>
-                                        <p><span class="detail-label">Privileges:</span> ${rootBadge}</p>
+                                        <div class="detail-card">
+                                            <span class="detail-label"><i class="bi bi-ubuntu"></i> OS Version</span>
+                                            <span class="detail-value">${comp.os_version || 'N/A'}</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="detail-card">
+                                            <span class="detail-label"><i class="bi bi-cpu"></i> Processor</span>
+                                            <span class="detail-value">${comp.processor || 'N/A'}</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="detail-card">
+                                            <span class="detail-label"><i class="bi bi-gear"></i> Machine Architecture</span>
+                                            <span class="detail-value">${comp.machine || 'N/A'}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="cmd-section">
+                                    <h6 class="mb-3"><i class="bi bi-terminal-fill"></i> Execute Command</h6>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control cmd-input" id="cmd-${index}" placeholder="Enter command (e.g., whoami, ls, dir)">
+                                        <button class="btn btn-primary execute-btn" onclick="executeCommand(${index}, '${comp.name}')">
+                                            <i class="bi bi-play-fill"></i> Execute
+                                        </button>
+                                    </div>
+                                    <div id="cmd-output-${index}" class="mt-3" style="display: none;">
+                                        <div class="alert alert-secondary" role="alert">
+                                            <strong>Output:</strong>
+                                            <pre id="output-text-${index}" class="mb-0 mt-2"></pre>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -199,7 +263,6 @@
                             detailsRow.style.display = 'table-row';
                             icon.className = 'bi bi-chevron-down';
                             expandedRow = detailsRow;
-                            updateTerminal(comp);
                         } else {
                             detailsRow.style.display = 'none';
                             icon.className = 'bi bi-chevron-right';
@@ -212,28 +275,19 @@
             }
         }
         
-        function updateTerminal(comp) {
-            const terminal = document.getElementById('terminal');
-            const timestamp = new Date().toLocaleTimeString();
-            terminal.innerHTML = `
-                <div>> Connected to: ${comp.name}</div>
-                <div>> Time: ${timestamp}</div>
-                <div>> ─────────────────────────────────</div>
-                <div>> Public IP: ${comp.ip || 'N/A'}</div>
-                <div>> Private IP: ${comp.private_ip || 'N/A'}</div>
-                <div>> Location: ${comp.location || 'Unknown'}</div>
-                <div>> ─────────────────────────────────</div>
-                <div>> OS: ${comp.os || 'Unknown'}</div>
-                <div>> OS Version: ${comp.os_version || 'N/A'}</div>
-                <div>> Machine: ${comp.machine || 'N/A'}</div>
-                <div>> Processor: ${comp.processor || 'N/A'}</div>
-                <div>> ─────────────────────────────────</div>
-                <div>> Battery: ${comp.battery !== null ? comp.battery + '%' : 'N/A'}</div>
-                <div>> Privileges: ${comp.root ? 'ROOT/ADMIN' : 'USER'}</div>
-                <div>> Status: ${comp.online ? 'ONLINE' : 'OFFLINE'}</div>
-                <div>> ─────────────────────────────────</div>
-                <div>> System monitoring active...</div>
-            `;
+        function executeCommand(index, computerName) {
+            const cmdInput = document.getElementById(`cmd-${index}`);
+            const outputDiv = document.getElementById(`cmd-output-${index}`);
+            const outputText = document.getElementById(`output-text-${index}`);
+            const command = cmdInput.value.trim();
+            
+            if (!command) {
+                alert('Please enter a command');
+                return;
+            }
+            
+            outputDiv.style.display = 'block';
+            outputText.textContent = `Executing command on ${computerName}...\nCommand: ${command}\n\nNote: Command execution feature coming soon!`;
         }
         
         loadComputers();
