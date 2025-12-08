@@ -52,44 +52,140 @@
         .details-row {
             background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
         }
-        .info-box {
+        .info-box-compact {
             background: white;
-            border-radius: 12px;
-            padding: 0;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            padding: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
             border: 1px solid #e0e0e0;
             height: 100%;
+            font-size: 11px;
         }
-        .info-box-header {
+        .info-box-header-compact {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            padding: 10px 15px;
-            border-radius: 12px 12px 0 0;
+            padding: 4px 8px;
+            border-radius: 4px;
             margin: 0;
-            font-size: 14px;
+            font-size: 11px;
             font-weight: 600;
         }
-        .info-box-content {
-            padding: 12px;
+        .info-box-content-compact {
+            padding: 6px 4px;
         }
-        .info-item {
-            padding: 8px 0;
-            border-bottom: 1px solid #f0f0f0;
+        .info-item-compact {
+            padding: 3px 0;
+            border-bottom: 1px solid #f5f5f5;
         }
-        .info-item:last-child {
+        .info-item-compact:last-child {
             border-bottom: none;
         }
-        .detail-label {
+        .detail-label-compact {
             font-weight: 600;
             color: #667eea;
             display: block;
-            margin-bottom: 3px;
-            font-size: 12px;
+            font-size: 10px;
         }
-        .detail-value {
+        .detail-value-compact {
             color: #333;
-            font-size: 13px;
+            font-size: 10px;
             word-break: break-all;
+        }
+        .screen-box {
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            height: 100%;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .screen-box:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+        .screen-header {
+            background: #2a2a2a;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px 8px 0 0;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .screen-content {
+            padding: 20px;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            text-align: center;
+        }
+        .screen-placeholder {
+            opacity: 0.7;
+        }
+        .terminal-box {
+            background: #1e1e1e;
+            border-radius: 8px;
+            padding: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .terminal-header-compact {
+            background: #333;
+            color: #00ff00;
+            padding: 6px 10px;
+            border-radius: 8px 8px 0 0;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .terminal-output-compact {
+            background: #1e1e1e;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            padding: 10px;
+            height: 240px;
+            overflow-y: auto;
+            font-size: 10px;
+            flex: 1;
+        }
+        .terminal-input {
+            padding: 8px;
+            background: #2a2a2a;
+            border-radius: 0 0 8px 8px;
+        }
+        .fullscreen-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .fullscreen-content {
+            width: 90%;
+            height: 90%;
+            background: #1a1a1a;
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+        }
+        .close-fullscreen {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
         }
         .cmd-input {
             border-radius: 20px;
@@ -200,85 +296,85 @@
                     
                     const detailsRow = `<tr id="details-${index}" class="details-row" style="display: none;">
                         <td colspan="6">
-                            <div class="p-3">
-                                <div class="row g-3">
-                                    <div class="col-md-4">
-                                        <div class="info-box">
-                                            <h6 class="info-box-header"><i class="bi bi-globe"></i> Network Information</h6>
-                                            <div class="info-box-content">
-                                                <div class="info-item">
-                                                    <span class="detail-label"><i class="bi bi-wifi"></i> Public IP</span>
-                                                    <span class="detail-value">${comp.ip || 'N/A'}</span>
+                            <div class="p-2">
+                                <div class="row g-2">
+                                    <div class="col-md-3">
+                                        <div class="info-box-compact">
+                                            <h6 class="info-box-header-compact"><i class="bi bi-globe"></i> Network</h6>
+                                            <div class="info-box-content-compact">
+                                                <div class="info-item-compact">
+                                                    <span class="detail-label-compact">Public IP</span>
+                                                    <span class="detail-value-compact">${comp.ip || 'N/A'}</span>
                                                 </div>
-                                                <div class="info-item">
-                                                    <span class="detail-label"><i class="bi bi-hdd-network-fill"></i> Private IP</span>
-                                                    <span class="detail-value">${comp.private_ip || 'N/A'}</span>
+                                                <div class="info-item-compact">
+                                                    <span class="detail-label-compact">Private IP</span>
+                                                    <span class="detail-value-compact">${comp.private_ip || 'N/A'}</span>
                                                 </div>
-                                                <div class="info-item">
-                                                    <span class="detail-label"><i class="bi bi-geo-alt-fill"></i> Location</span>
-                                                    <span class="detail-value">${comp.location || 'Unknown'}</span>
+                                                <div class="info-item-compact">
+                                                    <span class="detail-label-compact">Location</span>
+                                                    <span class="detail-value-compact">${comp.location || 'Unknown'}</span>
+                                                </div>
+                                            </div>
+                                            <h6 class="info-box-header-compact mt-2"><i class="bi bi-pc-display"></i> System</h6>
+                                            <div class="info-box-content-compact">
+                                                <div class="info-item-compact">
+                                                    <span class="detail-label-compact">OS</span>
+                                                    <span class="detail-value-compact">${comp.os_version || 'N/A'}</span>
+                                                </div>
+                                                <div class="info-item-compact">
+                                                    <span class="detail-label-compact">CPU</span>
+                                                    <span class="detail-value-compact">${comp.processor || 'N/A'}</span>
+                                                </div>
+                                                <div class="info-item-compact">
+                                                    <span class="detail-label-compact">Arch</span>
+                                                    <span class="detail-value-compact">${comp.machine || 'N/A'}</span>
+                                                </div>
+                                                <div class="info-item-compact">
+                                                    <span class="detail-label-compact">Privileges</span>
+                                                    <span class="detail-value-compact">${rootBadge}</span>
+                                                </div>
+                                            </div>
+                                            <h6 class="info-box-header-compact mt-2"><i class="bi bi-clock-history"></i> Status</h6>
+                                            <div class="info-box-content-compact">
+                                                <div class="info-item-compact">
+                                                    <span class="detail-label-compact">Battery</span>
+                                                    <span class="detail-value-compact">${comp.battery !== null ? comp.battery + '%' : 'N/A'}</span>
+                                                </div>
+                                                <div class="info-item-compact">
+                                                    <span class="detail-label-compact">Last Seen</span>
+                                                    <span class="detail-value-compact">${uptime}</span>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-4">
-                                        <div class="info-box">
-                                            <h6 class="info-box-header"><i class="bi bi-pc-display"></i> System Information</h6>
-                                            <div class="info-box-content">
-                                                <div class="info-item">
-                                                    <span class="detail-label"><i class="bi bi-ubuntu"></i> OS Version</span>
-                                                    <span class="detail-value">${comp.os_version || 'N/A'}</span>
-                                                </div>
-                                                <div class="info-item">
-                                                    <span class="detail-label"><i class="bi bi-cpu"></i> Processor</span>
-                                                    <span class="detail-value">${comp.processor || 'N/A'}</span>
-                                                </div>
-                                                <div class="info-item">
-                                                    <span class="detail-label"><i class="bi bi-gear"></i> Architecture</span>
-                                                    <span class="detail-value">${comp.machine || 'N/A'}</span>
-                                                </div>
-                                                <div class="info-item">
-                                                    <span class="detail-label"><i class="bi bi-shield-check"></i> Privileges</span>
-                                                    <span class="detail-value">${rootBadge}</span>
+                                    <div class="col-md-6">
+                                        <div class="screen-box" onclick="toggleFullscreen(${index})">
+                                            <div class="screen-header">
+                                                <i class="bi bi-display"></i> Live Screen Share
+                                                <span class="badge bg-success ms-2">LIVE</span>
+                                            </div>
+                                            <div class="screen-content" id="screen-${index}">
+                                                <div class="screen-placeholder">
+                                                    <i class="bi bi-laptop" style="font-size: 48px; opacity: 0.3;"></i>
+                                                    <p class="mt-2">Screen sharing coming soon</p>
+                                                    <small>Click to expand</small>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-4">
-                                        <div class="info-box">
-                                            <h6 class="info-box-header"><i class="bi bi-clock-history"></i> Connection Status</h6>
-                                            <div class="info-box-content">
-                                                <div class="info-item">
-                                                    <span class="detail-label"><i class="bi bi-battery-charging"></i> Battery</span>
-                                                    <span class="detail-value">${comp.battery !== null ? comp.battery + '%' : 'N/A'}</span>
-                                                </div>
-                                                <div class="info-item">
-                                                    <span class="detail-label"><i class="bi bi-clock"></i> Last Seen</span>
-                                                    <span class="detail-value">${uptime}</span>
-                                                </div>
-                                                <div class="info-item">
-                                                    <span class="detail-label"><i class="bi bi-calendar-check"></i> Connected</span>
-                                                    <span class="detail-value">${lastSeen}</span>
-                                                </div>
+                                    <div class="col-md-3">
+                                        <div class="terminal-box">
+                                            <div class="terminal-header-compact">
+                                                <i class="bi bi-terminal-fill"></i> Terminal
                                             </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-12">
-                                        <div class="info-box">
-                                            <h6 class="info-box-header"><i class="bi bi-terminal-fill"></i> Remote Command Execution</h6>
-                                            <div class="info-box-content">
-                                                <div class="input-group input-group-sm mb-2">
-                                                    <input type="text" class="form-control cmd-input" id="cmd-${index}" placeholder="Enter command (e.g., whoami, ls, dir, systeminfo)">
-                                                    <button class="btn btn-primary execute-btn" onclick="executeCommand(${index}, '${comp.name}')">
-                                                        <i class="bi bi-play-fill"></i> Execute
-                                                    </button>
-                                                </div>
-                                                <div id="cmd-output-${index}" class="mt-2" style="display: none;">
-                                                    <div class="alert alert-secondary p-2 mb-0" role="alert">
-                                                        <small><strong>Output:</strong></small>
-                                                        <pre id="output-text-${index}" class="mb-0 mt-1" style="font-size: 11px;"></pre>
-                                                    </div>
-                                                </div>
+                                            <div class="terminal-output-compact" id="terminal-${index}">
+                                                <div>> Ready...</div>
+                                            </div>
+                                            <div class="terminal-input">
+                                                <input type="text" class="form-control form-control-sm cmd-input" id="cmd-${index}" placeholder="$ command">
+                                                <button class="btn btn-sm btn-primary w-100 mt-1" onclick="executeCommand(${index}, '${comp.name}')">
+                                                    <i class="bi bi-play-fill"></i> Run
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
