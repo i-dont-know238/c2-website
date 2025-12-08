@@ -1,11 +1,9 @@
-from flask import Flask
+from flask import Flask, send_from_directory
+
+import os
 
 app = Flask(__name__)
 
 @app.route('/')
 def home():
-    return 'Hello, World!'
-
-@app.route('/about')
-def about():
-    return 'About'
+    return send_from_directory(os.path.dirname(__file__), 'index.html')
