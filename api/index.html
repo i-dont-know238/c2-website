@@ -163,40 +163,37 @@
             background: #2a2a2a;
             border-radius: 0 0 8px 8px;
         }
-        /* Centered overlay box that is roughly 50% of the viewport
-           (overlay itself is no longer full-viewport) */
         .fullscreen-overlay {
             position: fixed;
-            top: 50%;
-            left: 50%;
-            width: 50vw;
-            height: 50vh;
-            transform: translate(-50%, -50%);
-            background: transparent;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
             z-index: 9999;
             display: none;
             align-items: center;
             justify-content: center;
-            overflow: visible;
+            overflow: hidden;
         }
         .fullscreen-content {
-            width: 100%;
-            height: 100%;
+            width: 50%;
+            height: 50%;
             background: #000;
             padding: 0;
             position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 12px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            border-radius: 8px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
         }
         .fullscreen-content img {
             width: 100%;
             height: 100%;
             object-fit: contain;
-            border-radius: 12px;
             pointer-events: none;
+            border-radius: 6px;
         }
         .close-fullscreen {
             position: absolute;
@@ -475,28 +472,7 @@
                     });
                 });
                 
-                // Restore expanded state if it was expanded before
-                if (wasExpanded !== null) {
-                    const detailsRow = document.getElementById(`details-${wasExpanded}`);
-                    const row = document.querySelector(`[data-index="${wasExpanded}"]`);
-                    if (detailsRow && row) {
-                        detailsRow.style.display = 'table-row';
-                        const icon = row.querySelector('i');
-                        if (icon) icon.className = 'bi bi-chevron-down';
-                        expandedComputerIndex = wasExpanded;
-                    }
-                });
-                
-                // Restore expanded state after rebuild
-                if (currentExpandedIndex !== null) {
-                    const detailsRow = document.getElementById(`details-${currentExpandedIndex}`);
-                    const icon = document.getElementById(`icon-${currentExpandedIndex}`);
-                    if (detailsRow && icon) {
-                        detailsRow.style.display = 'table-row';
-                        icon.className = 'bi bi-chevron-down';
-                        expandedRow = detailsRow;
-                    }
-                }
+                // (expanded state already restored above)
             } catch (error) {
                 console.error('Error loading computers:', error);
             }
