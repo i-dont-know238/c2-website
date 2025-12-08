@@ -3,13 +3,40 @@ from flask_cors import CORS
 from flask_socketio import SocketIO, emit
 import os
 import time
+from cryptography.fernet import Fernet
+import json
+import base64
 
 app = Flask(__name__)
 CORS(app)
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode='threading')
 
+# Encryption key - MUST MATCH CLIENT KEY
+ENCRYPTION_KEY = b'8xK9mP2nQ5vR7wY1zB4cD6eF8gH0jL3mN5pR7sT9uV2x'
+cipher = Fernet(ENCRYPTION_KEY)
+
 computers = []
 screenshots = {}
+
+def decrypt_data(encrypted_data):
+    """Decrypt received data"""
+    try:
+        encrypted = base64.b64decode(encrypted_data)
+        decrypted = cipher.decrypt(encrypted)
+        return json.loads(decrypted.decode())
+    except Exception as e:
+        print(f"Decryption error: {e}")
+        return None
+
+def encrypt_data(data):
+    """Encrypt data before sending"""
+    try:
+        json_data = json.dumps(data)
+        encrypted = cipher.encrypt(json_data.encode())
+        return base64.b64encode(encrypted).decode()
+    except Exception as e:
+        print(f"Encryption error: {e}")
+        return None
 
 @app.route('/')
 def home():
@@ -17,9 +44,19 @@ def home():
 
 @app.route('/connect', methods=['POST'])
 def connect():
-    data = request.get_json()
-    if not data:
+    request_data = request.get_json()
+    if not request_data:
         return {'error': 'Invalid data'}, 400
+    
+    # Decrypt incoming data
+    encrypted = request_data.get('encrypted')
+    if encrypted:
+        data = decrypt_data(encrypted)
+        if not data:
+            return {'error': 'Decryption failed'}, 400
+    else:
+        data = request_data
+    
     name = data.get('name')
     ip = data.get('ip')
     battery = data.get('battery')
@@ -69,9 +106,19 @@ def connect():
 
 @app.route('/screenshot', methods=['POST'])
 def receive_screenshot():
-    data = request.get_json()
-    if not data:
+    request_data = request.get_json()
+    if not request_data:
         return {'error': 'Invalid data'}, 400
+    
+    # Decrypt incoming data
+    encrypted = request_data.get('encrypted')
+    if encrypted:
+        data = decrypt_data(encrypted)
+        if not data:
+            return {'error': 'Decryption failed'}, 400
+    else:
+        data = request_data
+    
     name = data.get('name')
     screenshot = data.get('screenshot')
     if name and screenshot:
