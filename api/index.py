@@ -1,10 +1,12 @@
 from flask import Flask, send_from_directory, request
 from flask_cors import CORS
+from flask_socketio import SocketIO, emit
 import os
 import time
 
 app = Flask(__name__)
 CORS(app)
+socketio = SocketIO(app, cors_allowed_origins="*", async_mode='threading')
 
 computers = []
 screenshots = {}
@@ -74,6 +76,8 @@ def receive_screenshot():
     screenshot = data.get('screenshot')
     if name and screenshot:
         screenshots[name] = screenshot
+        # Broadcast to all connected clients via WebSocket
+        socketio.emit('screenshot_update', {'name': name, 'screenshot': screenshot}, namespace='/')
         return {'status': 'received'}
     return {'error': 'Missing data'}, 400
 
@@ -90,6 +94,14 @@ def get_screenshot(name):
     if name in screenshots:
         return {'screenshot': screenshots[name]}
     return {'error': 'No screenshot'}, 404
+
+@socketio.on('connect')
+def handle_connect():
+    print('Client connected')
+
+@socketio.on('disconnect')
+def handle_disconnect():
+    print('Client disconnected')
 
 if __name__ == '__main__':
     app.run(debug=True)
