@@ -86,7 +86,7 @@ def receive_screenshot():
 def get_computers():
     current_time = time.time()
     for comp in computers:
-        if current_time - comp['last_seen'] > 60:
+        if current_time - comp['last_seen'] > 120:
             comp['online'] = False
     return {'computers': computers}
 

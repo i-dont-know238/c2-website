@@ -169,27 +169,33 @@
             left: 0;
             width: 100vw;
             height: 100vh;
-            background: #000;
+            background: rgba(0, 0, 0, 0.85);
             z-index: 9999;
             display: none;
             align-items: center;
             justify-content: center;
             overflow: hidden;
+            cursor: pointer;
         }
         .fullscreen-content {
-            width: 100%;
-            height: 100%;
+            width: 80%;
+            height: 80%;
             background: #000;
             padding: 0;
             position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            cursor: default;
         }
         .fullscreen-content img {
             width: 100%;
             height: 100%;
-            object-fit: cover;
+            object-fit: contain;
+            border-radius: 12px;
+            pointer-events: none;
         }
         .close-fullscreen {
             position: absolute;
@@ -419,7 +425,8 @@
                 document.getElementById('total-count').textContent = data.computers.length;
                 
                 document.querySelectorAll('.computer-row').forEach(row => {
-                    row.addEventListener('click', function() {
+                    row.addEventListener('click', function(e) {
+                        e.stopPropagation();
                         const index = this.dataset.index;
                         const detailsRow = document.getElementById(`details-${index}`);
                         const icon = document.getElementById(`icon-${index}`);
@@ -438,15 +445,25 @@
                             detailsRow.style.display = 'table-row';
                             icon.className = 'bi bi-chevron-down';
                             expandedRow = detailsRow;
-                            startScreenshotUpdates();
                         } else {
                             detailsRow.style.display = 'none';
                             icon.className = 'bi bi-chevron-right';
                             expandedRow = null;
-                            startScreenshotUpdates();
                         }
                     });
                 });
+                
+                // Restore expanded state if it was expanded before
+                if (wasExpanded !== null) {
+                    const detailsRow = document.getElementById(`details-${wasExpanded}`);
+                    const row = document.querySelector(`[data-index="${wasExpanded}"]`);
+                    if (detailsRow && row) {
+                        detailsRow.style.display = 'table-row';
+                        const icon = row.querySelector('i');
+                        if (icon) icon.className = 'bi bi-chevron-down';
+                        expandedComputerIndex = wasExpanded;
+                    }
+                }
             } catch (error) {
                 console.error('Error loading computers:', error);
             }
@@ -489,13 +506,14 @@
                 newOverlay.id = `fullscreen-${index}`;
                 newOverlay.className = 'fullscreen-overlay';
                 newOverlay.innerHTML = `
-                    <div class="fullscreen-content">
+                    <div class="fullscreen-content" onclick="event.stopPropagation()">
                         <button class="close-fullscreen" onclick="closeFullscreen(${index})">
                             <i class="bi bi-x-lg"></i> Close
                         </button>
                         <img id="fullscreen-img-${index}">
                     </div>
                 `;
+                newOverlay.onclick = function() { closeFullscreen(index); };
                 document.body.appendChild(newOverlay);
             }
             document.getElementById(`fullscreen-${index}`).style.display = 'flex';
