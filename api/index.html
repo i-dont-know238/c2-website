@@ -113,7 +113,6 @@
                         </tr>
                     </thead>
                     <tbody id="computers-table">
-                        <!-- Data will be loaded here -->
                     </tbody>
                 </table>
             </div>
@@ -183,7 +182,6 @@
                 document.getElementById('online-count').textContent = online;
                 document.getElementById('total-count').textContent = data.computers.length;
                 
-                // Add click handlers for expandable rows
                 document.querySelectorAll('.computer-row').forEach(row => {
                     row.addEventListener('click', function() {
                         const index = this.dataset.index;
@@ -238,11 +236,9 @@
             `;
         }
         
-        // Load on page load and refresh every 30 seconds
         loadComputers();
         setInterval(loadComputers, 30000);
         
-        // Refresh button
         document.getElementById('refresh-btn').addEventListener('click', loadComputers);
     </script>
 </body>

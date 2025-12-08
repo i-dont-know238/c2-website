@@ -31,7 +31,7 @@ def connect():
     machine = data.get('machine')
     processor = data.get('processor')
     
-    # Update or add
+    for comp in computers:
     for comp in computers:
         if comp['name'] == name:
             comp.update({
@@ -69,7 +69,7 @@ def connect():
 def get_computers():
     current_time = time.time()
     for comp in computers:
-        if current_time - comp['last_seen'] > 60:  # Mark offline after 1 min
+        if current_time - comp['last_seen'] > 60:
             comp['online'] = False
     return {'computers': computers}
 
