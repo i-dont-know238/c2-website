@@ -21,7 +21,7 @@ def connect():
     ip = data.get('ip')
     battery = data.get('battery')
     os_name = data.get('os')
-    if name is None or ip is None or battery is None or os_name is None:
+    if name is None or ip is None or os_name is None:
         return {'error': 'Missing fields'}, 400
     # Update or add
     for comp in computers:
