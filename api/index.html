@@ -452,7 +452,7 @@
             }
         }
         
-        function executeCommand(index, computerName) {
+        async function executeCommand(index, computerName) {
             const cmdInput = document.getElementById(`cmd-${index}`);
             const terminal = document.getElementById(`terminal-${index}`);
             const command = cmdInput.value.trim();
@@ -462,11 +462,25 @@
                 return;
             }
             
-            terminal.innerHTML += `\n<div>> ${command}</div>`;
-            terminal.innerHTML += `<div style="color: #ff6b6b;">Executing on ${computerName}...</div>`;
-            terminal.innerHTML += `<div style="color: #999;">Command execution coming soon!</div>`;
+            terminal.innerHTML += `\n<div style="color: #00ff00;">> ${command}</div>`;
             terminal.scrollTop = terminal.scrollHeight;
             cmdInput.value = '';
+            
+            try {
+                const response = await fetch('/command', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({computer: computerName, command: command})
+                });
+                
+                if (response.ok) {
+                    terminal.innerHTML += `<div style="color: #999;">Waiting for response...</div>`;
+                    terminal.scrollTop = terminal.scrollHeight;
+                }
+            } catch (error) {
+                terminal.innerHTML += `<div style="color: #ff6b6b;">Error sending command</div>`;
+                terminal.scrollTop = terminal.scrollHeight;
+            }
         }
         function toggleFullscreen(index, computerName) {
             const overlay = document.getElementById(`fullscreen-${index}`);
@@ -496,6 +510,23 @@
         
         socket.on('connect', () => {
             console.log('WebSocket connected - 30fps streaming enabled');
+        });
+        
+        socket.on('command_output', (data) => {
+            const computerName = data.computer;
+            const output = data.output;
+            
+            // Find the terminal for this computer and display output
+            document.querySelectorAll('.computer-row').forEach((row, idx) => {
+                const index = row.dataset.index;
+                if (row.children[1].textContent === computerName) {
+                    const terminal = document.getElementById(`terminal-${index}`);
+                    if (terminal) {
+                        terminal.innerHTML += `<div style="color: #fff; white-space: pre-wrap;">${output}</div>`;
+                        terminal.scrollTop = terminal.scrollHeight;
+                    }
+                }
+            });
         });
         
         socket.on('screenshot_update', (data) => {

@@ -3,40 +3,14 @@ from flask_cors import CORS
 from flask_socketio import SocketIO, emit
 import os
 import time
-from cryptography.fernet import Fernet
-import json
-import base64
 
 app = Flask(__name__)
 CORS(app)
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode='threading')
 
-# Encryption key - MUST MATCH CLIENT KEY (32 url-safe base64-encoded bytes)
-ENCRYPTION_KEY = b'vQdJp8K9mN2qR5sT7vY0zB4cD6fG8hJ1lM3nP5rU9wX='
-cipher = Fernet(ENCRYPTION_KEY)
-
 computers = []
 screenshots = {}
-
-def decrypt_data(encrypted_data):
-    """Decrypt received data"""
-    try:
-        encrypted = base64.b64decode(encrypted_data)
-        decrypted = cipher.decrypt(encrypted)
-        return json.loads(decrypted.decode())
-    except Exception as e:
-        print(f"Decryption error: {e}")
-        return None
-
-def encrypt_data(data):
-    """Encrypt data before sending"""
-    try:
-        json_data = json.dumps(data)
-        encrypted = cipher.encrypt(json_data.encode())
-        return base64.b64encode(encrypted).decode()
-    except Exception as e:
-        print(f"Encryption error: {e}")
-        return None
+pending_commands = {}  # {computer_name: [commands]}
 
 @app.route('/')
 def home():
@@ -44,19 +18,9 @@ def home():
 
 @app.route('/connect', methods=['POST'])
 def connect():
-    request_data = request.get_json()
-    if not request_data:
+    data = request.get_json()
+    if not data:
         return {'error': 'Invalid data'}, 400
-    
-    # Decrypt incoming data
-    encrypted = request_data.get('encrypted')
-    if encrypted:
-        data = decrypt_data(encrypted)
-        if not data:
-            return {'error': 'Decryption failed'}, 400
-    else:
-        data = request_data
-    
     name = data.get('name')
     ip = data.get('ip')
     battery = data.get('battery')
@@ -106,19 +70,9 @@ def connect():
 
 @app.route('/screenshot', methods=['POST'])
 def receive_screenshot():
-    request_data = request.get_json()
-    if not request_data:
+    data = request.get_json()
+    if not data:
         return {'error': 'Invalid data'}, 400
-    
-    # Decrypt incoming data
-    encrypted = request_data.get('encrypted')
-    if encrypted:
-        data = decrypt_data(encrypted)
-        if not data:
-            return {'error': 'Decryption failed'}, 400
-    else:
-        data = request_data
-    
     name = data.get('name')
     screenshot = data.get('screenshot')
     if name and screenshot:
@@ -141,6 +95,36 @@ def get_screenshot(name):
     if name in screenshots:
         return {'screenshot': screenshots[name]}
     return {'error': 'No screenshot'}, 404
+
+@app.route('/command', methods=['POST'])
+def send_command():
+    data = request.get_json()
+    computer_name = data.get('computer')
+    command = data.get('command')
+    if computer_name and command:
+        if computer_name not in pending_commands:
+            pending_commands[computer_name] = []
+        pending_commands[computer_name].append(command)
+        return {'status': 'queued'}
+    return {'error': 'Missing data'}, 400
+
+@app.route('/get_command/<name>')
+def get_command(name):
+    if name in pending_commands and pending_commands[name]:
+        command = pending_commands[name].pop(0)
+        return {'command': command}
+    return {'command': None}
+
+@app.route('/command_output', methods=['POST'])
+def receive_output():
+    data = request.get_json()
+    computer_name = data.get('computer')
+    output = data.get('output')
+    if computer_name and output is not None:
+        # Broadcast output to all connected dashboard clients
+        socketio.emit('command_output', {'computer': computer_name, 'output': output}, namespace='/')
+        return {'status': 'received'}
+    return {'error': 'Missing data'}, 400
 
 @socketio.on('connect')
 def handle_connect():
