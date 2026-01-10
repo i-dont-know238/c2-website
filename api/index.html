@@ -9,49 +9,50 @@
     <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
     <style>
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-color: #f8f9fa;
             min-height: 100vh;
-            padding: 30px;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
         .container-fluid {
             max-width: 1400px;
             margin: 0 auto;
         }
         .panel {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            padding: 35px;
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e9ecef;
         }
         .card {
-            border-radius: 15px;
-            border: none;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
-            transition: transform 0.3s;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: box-shadow 0.3s;
         }
         .card:hover {
-            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
         }
         .btn {
-            border-radius: 25px;
-            padding: 10px 30px;
-            font-weight: 600;
+            border-radius: 6px;
+            padding: 8px 20px;
+            font-weight: 500;
         }
         h1 {
-            color: #333;
-            font-weight: bold;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            color: #212529;
+            font-weight: 600;
+            margin-bottom: 30px;
         }
         .computer-row {
             cursor: pointer;
-            transition: all 0.3s;
+            transition: background-color 0.2s;
         }
         .computer-row:hover {
-            background-color: rgba(102, 126, 234, 0.15) !important;
-            transform: scale(1.01);
+            background-color: #f1f3f4 !important;
         }
         .details-row {
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            background-color: #f8f9fa;
         }
         .info-box-compact {
             background: white;
@@ -63,7 +64,7 @@
             font-size: 11px;
         }
         .info-box-header-compact {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #007bff;
             color: white;
             padding: 4px 8px;
             border-radius: 4px;
@@ -227,7 +228,7 @@
             border-color: #764ba2;
         }
         .execute-btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #007bff;
             border: none;
         }
         .table {
@@ -247,29 +248,29 @@
             <h1 class="text-center mb-5"><i class="bi bi-pc-display"></i> Computer Control Panel</h1>
             <div class="row mb-5 g-4">
                 <div class="col-md-4">
-                    <div class="card text-white bg-success">
+                    <div class="card">
                         <div class="card-body text-center">
-                            <i class="bi bi-check-circle fs-1 mb-2"></i>
+                            <i class="bi bi-check-circle text-success fs-1 mb-2"></i>
                             <h5 class="card-title">Computers Online</h5>
-                            <p class="card-text fs-2 fw-bold" id="online-count">0</p>
+                            <p class="card-text fs-2 fw-bold text-success" id="online-count">0</p>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card text-white bg-info">
+                    <div class="card">
                         <div class="card-body text-center">
-                            <i class="bi bi-hdd-network fs-1 mb-2"></i>
+                            <i class="bi bi-hdd-network text-primary fs-1 mb-2"></i>
                             <h5 class="card-title">Total Computers</h5>
-                            <p class="card-text fs-2 fw-bold" id="total-count">0</p>
+                            <p class="card-text fs-2 fw-bold text-primary" id="total-count">0</p>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="card text-white bg-dark">
+                    <div class="card">
                         <div class="card-body text-center">
-                            <i class="bi bi-activity fs-1 mb-2"></i>
+                            <i class="bi bi-activity text-secondary fs-1 mb-2"></i>
                             <h5 class="card-title">System Status</h5>
-                            <button id="refresh-btn" class="btn btn-light mt-2"><i class="bi bi-arrow-clockwise"></i> Refresh Now</button>
+                            <button id="refresh-btn" class="btn btn-primary mt-2"><i class="bi bi-arrow-clockwise"></i> Refresh Now</button>
                         </div>
                     </div>
                 </div>
@@ -587,7 +588,8 @@
         });
         
         loadComputers();
-        setInterval(loadComputers, 30000);
+        // Removed auto-refresh to prevent random refreshing
+        // setInterval(loadComputers, 30000);
         
         document.getElementById('refresh-btn').addEventListener('click', loadComputers);
     </script>

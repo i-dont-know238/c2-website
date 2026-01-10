@@ -1,19 +1,28 @@
 from flask import Flask, send_from_directory, request
 from flask_cors import CORS
 from flask_socketio import SocketIO, emit
+from flask_httpauth import HTTPBasicAuth
 import os
 import time
 
 app = Flask(__name__)
 CORS(app)
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode='threading')
+auth = HTTPBasicAuth()
 
 computers = []
 screenshots = {}
 pending_commands = {}  # {computer_name: [commands]}
 pending_clicks = {}  # {computer_name: [clicks]}
 
+@auth.verify_password
+def verify_password(username, password):
+    if username == 'admin' and password == '123!':
+        return username
+    return None
+
 @app.route('/')
+@auth.login_required
 def home():
     return send_from_directory(os.path.dirname(__file__), 'index.html')
 
@@ -84,6 +93,7 @@ def receive_screenshot():
     return {'error': 'Missing data'}, 400
 
 @app.route('/api/computers')
+@auth.login_required
 def get_computers():
     current_time = time.time()
     for comp in computers:
@@ -92,12 +102,14 @@ def get_computers():
     return {'computers': computers}
 
 @app.route('/api/screenshot/<name>')
+@auth.login_required
 def get_screenshot(name):
     if name in screenshots:
         return {'screenshot': screenshots[name]}
     return {'error': 'No screenshot'}, 404
 
 @app.route('/command', methods=['POST'])
+@auth.login_required
 def send_command():
     data = request.get_json()
     computer_name = data.get('computer')
@@ -118,6 +130,7 @@ def get_command(name):
 
 
 @app.route('/click', methods=['POST'])
+@auth.login_required
 def send_click():
     data = request.get_json()
     computer = data.get('computer')
