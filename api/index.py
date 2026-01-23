@@ -17,7 +17,7 @@ pending_clicks = {}  # {computer_name: [clicks]}
 
 @auth.verify_password
 def verify_password(username, password):
-    if username == 'admin12' and password == '123!':
+    if username == 'xd' and password == '123!':
         return username
     return None
 
