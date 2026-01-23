@@ -26,7 +26,7 @@ def verify_password(username, password):
 def home():
     return send_from_directory(os.path.dirname(__file__), 'index.html')
 
-@app.route('/connect', methods=['POST'])
+@app.route('/api/v1/connect', methods=['POST'])
 def connect():
     data = request.get_json()
     if not data:
@@ -78,7 +78,7 @@ def connect():
         })
     return {'status': 'connected'}
 
-@app.route('/screenshot', methods=['POST'])
+@app.route('/api/v1/screenshot', methods=['POST'])
 def receive_screenshot():
     data = request.get_json()
     if not data:
@@ -92,7 +92,7 @@ def receive_screenshot():
         return {'status': 'received'}
     return {'error': 'Missing data'}, 400
 
-@app.route('/api/computers')
+@app.route('/api/v1/computers')
 @auth.login_required
 def get_computers():
     current_time = time.time()
@@ -101,14 +101,14 @@ def get_computers():
             comp['online'] = False
     return {'computers': computers}
 
-@app.route('/api/screenshot/<name>')
+@app.route('/api/v1/screenshot/<name>')
 @auth.login_required
 def get_screenshot(name):
     if name in screenshots:
         return {'screenshot': screenshots[name]}
     return {'error': 'No screenshot'}, 404
 
-@app.route('/command', methods=['POST'])
+@app.route('/api/v1/command', methods=['POST'])
 @auth.login_required
 def send_command():
     data = request.get_json()
@@ -121,7 +121,7 @@ def send_command():
         return {'status': 'queued'}
     return {'error': 'Missing data'}, 400
 
-@app.route('/get_command/<name>')
+@app.route('/api/v1/get_command/<name>')
 def get_command(name):
     if name in pending_commands and pending_commands[name]:
         command = pending_commands[name].pop(0)
@@ -129,7 +129,7 @@ def get_command(name):
     return {'command': None}
 
 
-@app.route('/click', methods=['POST'])
+@app.route('/api/v1/click', methods=['POST'])
 @auth.login_required
 def send_click():
     data = request.get_json()
@@ -145,14 +145,14 @@ def send_click():
     return {'error': 'Missing data'}, 400
 
 
-@app.route('/get_click/<name>')
+@app.route('/api/v1/get_click/<name>')
 def get_click(name):
     if name in pending_clicks and pending_clicks[name]:
         click = pending_clicks[name].pop(0)
         return {'click': click}
     return {'click': None}
 
-@app.route('/command_output', methods=['POST'])
+@app.route('/api/v1/command_output', methods=['POST'])
 def receive_output():
     data = request.get_json()
     computer_name = data.get('computer')
